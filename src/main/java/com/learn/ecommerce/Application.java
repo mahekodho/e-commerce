@@ -1,14 +1,17 @@
-package main.java.com.learn.ecommerce;
+package com.learn.ecommerce;
+
+import com.learn.ecommerce.jdbc.DatabaseInitializer;
 
 public class Application {
     public static void main(String[] args) {
         System.out.println("Application Running...");
-        // Sum
-        int result = add(5, 3);
-        System.out.println("Sum: " + result);
+        DatabaseInitializer.initialize();
     }
 
     public static int add(int a, int b) {
-        return a + b;
+        int x = a;
+        int y = b;
+        int sum = x + y;
+        return sum;
     }
 }

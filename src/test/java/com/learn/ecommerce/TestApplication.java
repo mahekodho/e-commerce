@@ -1,5 +1,5 @@
-package test.java.com.learn.ecommerce;
-import main.java.com.learn.ecommerce.Application;
+package com.learn.ecommerce;
+import com.learn.ecommerce.Application;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
