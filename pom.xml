@@ -1,59 +1,125 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================================
+  pom.xml  =  "Project Object Model" for the Learn E-Commerce module.
+
+  This one file tells Maven:
+    1. WHO the project is            (groupId / artifactId / version)
+    2. WHAT libraries it needs        (<dependencies>)
+    3. HOW to build and run it        (<build> / <plugins>)
+
+  Maven downloads every dependency from "Maven Central" (internet) into
+  ~/.m2/repository the first time you build. After that it works offline.
+  ============================================================================
+-->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
-   
-    <!-- Version of the POM format itself. Always 4.0.0 for Maven 2/3. -->
+
     <modelVersion>4.0.0</modelVersion>
 
-    <!-- The "coordinates" that uniquely identify this project -->
+    <groupId>com.learn</groupId>
+    <artifactId>learn-ecommerce</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <!-- "jar": we run our own main() method that starts an EMBEDDED Tomcat,
+         so we do not need a .war file to drop into an external Tomcat. -->
+    <packaging>jar</packaging>
 
-    <!-- The "coordinates" that uniquely identify this project -->
-    <groupId>com.learn</groupId>          <!-- organisation / package prefix -->
-    <artifactId>e-commerce</artifactId>  <!-- project name -->
-    <version>1.0-SNAPSHOT</version>       <!-- SNAPSHOT = still in development -->
-    <packaging>jar</packaging>            <!-- output type: a .jar file -->
+    <name>Learn E-Commerce (Servlets + JSP + JDBC + SQLite + Embedded Tomcat)</name>
 
-    <name>e-commerce</name>                <!-- human-readable name -->
-    <description>A simple e-commerce application</description> <!-- human-readable description -->
-
+    <!-- Properties = variables we can reuse below with ${name} -->
     <properties>
-        <!-- Java version to use for compiling the project -->
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <tomcat.version>10.1.34</tomcat.version>
+        <sqlite.version>3.47.1.0</sqlite.version>
     </properties>
 
     <dependencies>
-        <!-- JUnit 5 dependency for testing -->
+
+        <!-- ================= 1. Embedded Tomcat =================
+             The web server + Servlet container, as a normal Java library.
+             It also brings the Servlet API (jakarta.servlet.*) with it. -->
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-core</artifactId>
+            <version>${tomcat.version}</version>
+        </dependency>
+
+        <!-- ================= 2. Jasper (JSP engine) =================
+             Tomcat-core only understands Servlets. Jasper turns .jsp pages
+             into Servlets (Java code) and compiles them at runtime. -->
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-jasper</artifactId>
+            <version>${tomcat.version}</version>
+        </dependency>
+
+        <!-- ================= 3. JSTL =================
+             "JSP Standard Tag Library": tags like <c:forEach> and <c:if>
+             so that JSP pages need no Java code (no <% scriptlets %>).
+             API = the interfaces, glassfish = the actual implementation. -->
+        <dependency>
+            <groupId>jakarta.servlet.jsp.jstl</groupId>
+            <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
+            <version>3.0.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.web</groupId>
+            <artifactId>jakarta.servlet.jsp.jstl</artifactId>
+            <version>3.0.1</version>
+        </dependency>
+
+        <!-- ================= 4. SQLite JDBC driver =================
+             JDBC is just a set of interfaces (java.sql.*) inside the JDK.
+             A "driver" is the library that implements them for ONE database.
+             This driver also contains the SQLite engine itself, so there is
+             nothing else to install: the database is a single file. -->
+        <dependency>
+            <groupId>org.xerial</groupId>
+            <artifactId>sqlite-jdbc</artifactId>
+            <version>${sqlite.version}</version>
+        </dependency>
+
+        <!-- The SQLite driver logs through SLF4J. "nop" = No-Operation logger,
+             it just silences the "no SLF4J provider" warning. -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-nop</artifactId>
+            <version>2.0.16</version>
+        </dependency>
+
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <version>5.9.3</version>
             <scope>test</scope>
         </dependency>
-
-        <!-- JDBC Driver for SQlite -->
-        <!-- Source: https://mvnrepository.com/artifact/org.xerial/sqlite-jdbc -->
-        <dependency>
-            <groupId>org.xerial</groupId>
-            <artifactId>sqlite-jdbc</artifactId>
-            <version>3.54.1.0</version>
-        </dependency>
-
     </dependencies>
 
     <build>
         <plugins>
-            <!-- Run Main with maven -->
+            <!-- exec-maven-plugin lets us start the app with:
+                     mvn compile exec:exec
+                 It launches a NEW java process:
+                     java -classpath <all jars + target/classes> com.learn.ecommerce.Main
+                 and the working directory is always this module's folder,
+                 so relative paths like "src/main/webapp" always work. -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.5.0</version>
                 <configuration>
-                    <mainClass>com.learn.ecommerce.Application</mainClass>
+                    <executable>java</executable>
+                    <workingDirectory>${project.basedir}</workingDirectory>
+                    <arguments>
+                        <argument>-classpath</argument>
+                        <classpath/>
+                        <argument>com.learn.ecommerce.servlet.Main</argument>
+                    </arguments>
                 </configuration>
             </plugin>
         </plugins>
     </build>
-
 </project>

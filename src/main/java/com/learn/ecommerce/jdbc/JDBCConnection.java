@@ -26,7 +26,6 @@ public class JDBCConnection {
             statement.execute("PRAGMA foreign_keys = ON");
 
             return connection;
-
         } catch (SQLException e) {
 
             connection.close();
